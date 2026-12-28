@@ -28,6 +28,17 @@ const textos = r => r.map(x => x.texto).join(' ');
       assert.equal(PL.abertura(depoisDe('Nf3 d5 d4 Nf6 c4').fen()), null);
       assert.equal(PL.abertura(depoisDe('d4 Nf6 Nf3 d5 Bf4').fen()).nome, 'Sistema Londres');
     });
+    await teste('lances e casas são lidos por extenso', () => {
+      const f = PL.falado;
+      assert.equal(f('**Cbxd7+**'), 'cavalo de bê captura em dê sete, xeque');
+      assert.equal(f('**exd5**'), 'peão de é captura em dê cinco');
+      assert.equal(f('**a1=D#**'), 'peão em á um, promovendo a dama, xeque-mate');
+      assert.equal(f('**O-O-O**'), 'roque grande');
+      assert.equal(f('Defende d4 e e5.'), 'Defende dê quatro e é cinco.');
+      assert.equal(f('defender com Cc6'), 'defender com cavalo em cê seis');
+      assert.equal(f('Ganha uma torre na sequência: 1. Ce7+ Rf8 2. Cxc8.'), 'Ganha uma torre na sequência.');
+      PL.notacao = 'en'; assert.equal(f('**Rxe5**, com Tb1'), 'torre captura em é cinco, com torre em bê um'); PL.notacao = 'pt';
+    });
     await teste('garfo é nomeado', async () => {
       const fen = '2r3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1';
       const a = await motor.analisar(fen, { multipv: 3, ms: 400 });

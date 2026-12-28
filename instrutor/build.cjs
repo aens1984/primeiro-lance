@@ -8,7 +8,7 @@ const motor = ler('vendor', 'stockfish-19-lite-single.js');
 const wasm = fs.readFileSync(path.join(__dirname, 'vendor', 'stockfish-19-lite-single.wasm')).toString('base64');
 const ativos = 'globalThis.PL.ativos = { js: ' + JSON.stringify(motor).replace(/</g, '\\u003c') + ', wasm: "' + wasm + '" };';
 const wav = fs.readFileSync(path.join(__dirname, '..', 'work', 'board-sound.wav')).toString('base64');
-const modulos = ['pecas', 'tatica', 'aberturas', 'motor', 'instrutor', 'robos', 'som', 'app'].map(m => ler('src', m + '.js')).join('\n').replace('/*SOM_WAV*/', () => wav);
+const modulos = ['pecas', 'tatica', 'aberturas', 'motor', 'instrutor', 'robos', 'som', 'voz', 'app'].map(m => ler('src', m + '.js')).join('\n').replace('/*SOM_WAV*/', () => wav);
 const html = ler('src', 'index.html')
   .replace('/*CSS*/', () => ler('src', 'estilo.css'))
   .replace('/*CHESS*/', () => seguro(chess))

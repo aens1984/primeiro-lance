@@ -1,7 +1,7 @@
 // Carrega os módulos no Node e liga o mesmo Stockfish usado no navegador.
 const path = require('path'), { spawn } = require('child_process');
 globalThis.PL = { Chess: require('../../work/chess.cjs').Chess };
-for (const f of ['tatica', 'aberturas', 'motor', 'instrutor', 'robos']) require('../src/' + f + '.js');
+for (const f of ['tatica', 'aberturas', 'motor', 'instrutor', 'robos', 'voz']) require('../src/' + f + '.js');
 module.exports.PL = globalThis.PL;
 module.exports.criarMotor = () => {
   const p = spawn(process.execPath, [path.join(__dirname, '../vendor/stockfish-19-lite-single.js')], { cwd: path.join(__dirname, '../vendor') });

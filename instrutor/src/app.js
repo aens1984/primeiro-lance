@@ -58,7 +58,7 @@
 
   // ---------- andamento ----------
   function comecar(op) {
-    vez++; motor?.parar();
+    vez++; motor?.parar(); PL.voz.calar();
     P = { id: Date.now(), robo: op.robo, aluno: op.aluno, inicial: op.inicial || FEN0, lances: [], notas: {}, evals: {}, fim: null, treino: op.treino || null };
     girado = P.aluno === 'b'; limparVista(); atualizar(); salvar(); seguir();
   }
@@ -81,7 +81,7 @@
     const t = { n, fen, antes, lida, ameaca, melhor: melhorDe(fen, antes, { aluno, anterior: ant, ameaca, depois }), roteiro: PL.roteiro(fen, aluno, lida) };
     partida.evals[n] = brancas(topo.valor, aluno);
     if (ant) partida.notas[n] = notaDoRobo(ant, n, t, partida);
-    if (n === P.lances.length) { turno = t; salvar(); desenhar(); }
+    if (n === P.lances.length) { turno = t; salvar(); desenhar(); if (!linha && ver === null) PL.voz.falar(falaRobo(partida.notas[n], true) + ' ' + falaVez(t), partida.notas[n - 1]?.quem !== 'aluno'); }
     return t;
   }
   function melhorDe(fen, an, ctx) {
@@ -101,7 +101,7 @@
     if (!feito) return;
     const pendente = turnoP, n = P.lances.length + 1, assistido = prefs.modo === 'guiado' || dica >= 3;
     const anterior = historia[n - 2];
-    ocupado = true; limparVista();
+    ocupado = true; limparVista(); PL.voz.calar();
     P.lances.push(uci); atualizar(); desenhar();
     if (motorFalhou) return;
     const t = await pendente;
@@ -120,6 +120,7 @@
     if (perda >= 10) lembrarErro({ fen, aluno: P.aluno, jogado: feito.m.san, tema: nota.pior.tema });
     if (P.treino && n === 1 && perda < 5) { nota.resolvido = true; erros = erros.filter(e => e.fen !== P.treino); guarda.por('erros', erros); }
     salvar(); desenhar();
+    PL.voz.falar(falaAluno(nota));
     if (conferirFim()) return;
     await responder(v);
   }
@@ -142,6 +143,7 @@
     const s = resumo();
     if (s.total >= 5) { progresso = progresso.filter(p => p.id !== P.id); progresso.push({ id: P.id, data: Date.now(), robo: P.robo, res: r.res === '*' ? 'encerrada' : r.res === '1/2-1/2' ? 'empate' : r.ganhou ? 'vitória' : 'derrota', precisao: s.precisao, sozinho: s.sozinho, total: s.total, temas: s.temas }); progresso = progresso.slice(-60); guarda.por('progresso', progresso); }
     salvar(); desenhar();
+    PL.voz.falar(falaFim(s), false);
     return true;
   }
   function lembrarErro(e) {
@@ -149,7 +151,7 @@
     guarda.por('erros', erros);
   }
   function voltarPara(n) { // n = lances que ficam no tabuleiro
-    vez++; motor.parar();
+    vez++; motor.parar(); PL.voz.calar();
     P.lances = P.lances.slice(0, n);
     for (const o of [P.notas, P.evals]) for (const k of Object.keys(o)) if (k > n) delete o[k];
     P.fim = null; limparVista(); atualizar(); salvar(); seguir();
@@ -287,6 +289,46 @@
     if (s.criticos.length) h += '<p><b>Momentos decisivos</b></p><div class="chips">' + s.criticos.map(c => '<button data-n="' + c.n + '">' + historia[c.n - 1].before.split(' ')[5] + (P.aluno === 'w' ? '. ' : '... ') + esc(PL.san(c.san)) + '<i class="pt ' + c.nivel + '"></i></button>').join('') + '</div>';
     return h + '<div class="acoes">' + botao('nova', 'Nova partida', true) + botao('pgn', 'Copiar PGN') + (erros.length ? botao('treinar', 'Treinar meus erros (' + erros.length + ')') : '') + '</div></div>';
   }
+  // ---------- o mesmo conteúdo, resumido para ser ouvido ----------
+  const bold = san => '**' + PL.san(san) + '**';
+  function falaAluno(x) {
+    let t = 'Você jogou ' + bold(x.san) + '. ' + x.nome + '. ';
+    if (x.pior) t += x.pior.texto + ' Melhor era ' + bold(x.melhor.san) + '. ' + PL.falado(x.melhor.razoes[0]?.texto || '');
+    return t;
+  }
+  function falaRobo(x, viva) {
+    if (!x) return '';
+    const escondido = viva && prefs.modo === 'pense' && !ameacaVista;
+    return [robo().nome + ' jogou ' + bold(x.san) + '.', PL.falado(x.razoes[0]?.texto || ''), x.estrategia[0] || (escondido ? '' : x.plano) || '',
+      x.ameaca && !escondido ? 'Atenção à ameaça: ' + bold(x.ameaca.san) + ', que ' + x.ameaca.efeito + '.' : '', x.queda >= 10 ? 'Foi um erro, e abriu uma chance para você.' : ''].filter(Boolean).join(' ');
+  }
+  function falaVez(t) {
+    const m = t.melhor;
+    if (prefs.modo === 'guiado' || dica >= 3) return 'Sua vez. O melhor lance é ' + bold(m.san) + '. ' + m.razoes.slice(0, 2).map(r => PL.falado(r.texto)).join(' ');
+    if (dica === 2) return 'Olhe para a peça de ' + m.uci.slice(0, 2) + '.';
+    if (dica === 1) return 'A pergunta que decide aqui: ' + (PL.PERGUNTAS[m.razoes[0]?.tipo] || PL.PERGUNTAS.plano);
+    return 'Sua vez. Pense antes de jogar: o que o adversário ameaça?';
+  }
+  function falaFim(s) {
+    const tema = Object.entries(s.temas).sort((a, b) => b[1] - a[1])[0];
+    return P.fim.texto + '. ' + (s.total ? 'Sua precisão foi de ' + s.precisao + ' por cento. ' : '') + (tema ? 'O que treinar: ' + PL.TEMAS[tema[0]].nome.toLowerCase() + '. ' + PL.TEMAS[tema[0]].dica : '');
+  }
+  function falarVista() { // lance que está sendo revisto
+    PL.voz.calar();
+    const x = ver !== null && P.notas[ver];
+    if (x) PL.voz.falar(x.quem === 'aluno' ? falaAluno(x) : falaRobo(x, false));
+  }
+  function falarDica() { PL.voz.calar(); PL.voz.falar(falaVez(turno)); }
+  function desenharVoz() {
+    $('voz').hidden = !PL.voz.disponivel;
+    $('btVoz').textContent = PL.voz.ligada ? 'Voz ligada' : 'Voz desligada'; $('btVoz').setAttribute('aria-pressed', PL.voz.ligada);
+    $('btRepetir').hidden = !PL.voz.ligada; $('btRepetir').textContent = PL.voz.falando ? 'Parar' : 'Repetir';
+    $('avisoVoz').hidden = !(PL.voz.ligada && PL.voz.semPortugues);
+  }
+  PL.voz.aoMudar = desenharVoz;
+  $('btVoz').onclick = () => PL.voz.ligar(!PL.voz.ligada);
+  $('btRepetir').onclick = () => (PL.voz.falando ? PL.voz.calar() : PL.voz.repetir());
+
   function desenharPainel() {
     let h = '';
     const n = P.lances.length;
@@ -319,7 +361,7 @@
   function navegar(d) {
     if (linha) linha.i = Math.max(0, Math.min(linha.fens.length - 1, d === -Infinity ? 0 : d === Infinity ? 99 : linha.i + d));
     else { const n = P.lances.length, x = Math.max(0, Math.min(n, (ver ?? n) + d)); ver = x === n ? null : x; }
-    sel = null; desenhar();
+    sel = null; desenhar(); if (!linha) falarVista();
   }
 
   // ---------- entrada no tabuleiro ----------
@@ -378,7 +420,7 @@
 
   // ---------- botões ----------
   const acoes = {
-    dica() { dica++; desenhar(); }, revelar() { dica = 3; desenhar(); },
+    dica() { dica++; desenhar(); falarDica(); }, revelar() { dica = 3; desenhar(); falarDica(); },
     linhaMelhor() { mostrarLinha('A continuação esperada', turno.fen, turno.melhor.pv); },
     linhaNota(n) { const m = P.notas[n].melhor; mostrarLinha('Como seria com ' + PL.san(m.san), m.fen, m.pv); },
     refazer(n) { voltarPara(Number(n) - 1); },
@@ -391,13 +433,13 @@
   };
   $('painel').addEventListener('click', e => {
     const b = e.target.closest('button'), s = e.target.closest('summary');
-    if (s?.parentElement.dataset.rot === '0' && !ameacaVista && prefs.modo === 'pense') { e.preventDefault(); ameacaVista = true; desenhar(); return; }
+    if (s?.parentElement.dataset.rot === '0' && !ameacaVista && prefs.modo === 'pense') { e.preventDefault(); ameacaVista = true; desenhar(); PL.voz.calar(); PL.voz.falar(turno.roteiro[0].a); return; }
     if (!b) return;
-    if (b.dataset.n) { ver = Number(b.dataset.n); desenhar(); return; }
+    if (b.dataset.n) { ver = Number(b.dataset.n); desenhar(); falarVista(); return; }
     const [a, x] = (b.dataset.acao || '').split(':');
     acoes[a]?.(x, b);
   });
-  $('lances').addEventListener('click', e => { const n = Number(e.target.closest('[data-n]')?.dataset.n); if (n) { linha = null; ver = n === P.lances.length && !P.fim ? null : n; sel = null; desenhar(); } });
+  $('lances').addEventListener('click', e => { const n = Number(e.target.closest('[data-n]')?.dataset.n); if (n) { linha = null; ver = n === P.lances.length && !P.fim ? null : n; sel = null; desenhar(); falarVista(); } });
   $('nvIni').onclick = () => navegar(-Infinity); $('nvAnt').onclick = () => navegar(-1); $('nvProx').onclick = () => navegar(1); $('nvFim').onclick = () => navegar(Infinity);
   $('btVoltar').onclick = voltarLance; $('btVirar').onclick = () => { girado = !girado; desenhar(); };
   function desenharSom() {
@@ -407,8 +449,8 @@
   }
   $('btSom').onclick = () => { PL.som.ligar(!PL.som.ligado); PL.som.tocar(); desenharSom(); };
   $('btEncerrar').onclick = () => { vez++; motor.parar(); limparVista(); conferirFim('fim'); };
-  $('mdGuiado').onclick = () => { prefs.modo = 'guiado'; salvarPrefs(); desenhar(); };
-  $('mdPense').onclick = () => { prefs.modo = 'pense'; dica = 0; ameacaVista = false; salvarPrefs(); desenhar(); };
+  $('mdGuiado').onclick = () => { prefs.modo = 'guiado'; salvarPrefs(); desenhar(); PL.voz.calar(); };
+  $('mdPense').onclick = () => { prefs.modo = 'pense'; dica = 0; ameacaVista = false; salvarPrefs(); desenhar(); PL.voz.calar(); };
 
   // ---------- nova partida ----------
   let escolha = {};
@@ -492,6 +534,7 @@
             } }],
         });
         alvo.textContent = r.text.replace(/\*\*/g, '');
+        PL.voz.calar(); PL.voz.falar(r.text);
         falas.push({ role: 'user', content: q }, { role: 'assistant', content: r.text });
       } catch (e) { alvo.textContent = e?.code === 'rate_limited' ? 'Muitas perguntas em sequência. Espere um pouco e tente de novo.' : 'Não consegui responder agora. As explicações do painel continuam funcionando.'; if (e?.code === 'not_granted') $('conversa').hidden = true; }
       aberta = false;
@@ -503,7 +546,7 @@
   // ---------- início ----------
   function valida(p) { try { if (!p?.lances) return false; P = p; atualizar(); return true; } catch { return false; } }
   function iniciar(vindo) {
-    $('marca').innerHTML = PL.desenhos.wn; desenharSom(); PL.notacao = prefs.notacao;
+    $('marca').innerHTML = PL.desenhos.wn; desenharSom(); desenharVoz(); PL.notacao = prefs.notacao;
     try { motor = criarMotor(); motor.pronto.catch(falhou); } catch (e) { motorFalhou = true; console.error(e); }
     if (valida(vindo?.P) || valida(guarda.ler('partida', null))) { girado = P.aluno === 'b'; seguir(); }
     else comecar({ robo: prefs.robo, aluno: 'w' });
