@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Primeiro Lance Instrutor</title>
+<meta name="claude:search" content="Aplicativo de xadrez em português para jogar contra robôs de seis níveis com um instrutor ao lado. A cada lance o instrutor mostra o melhor movimento e o motivo, comenta a estratégia do adversário e propõe perguntas para aprender a pensar. Tabuleiro verde escuro, revisão da partida, treino dos próprios erros. Treinador de xadrez, chess coach com Stockfish.">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <h1><span class="marca" id="marca"></span>Primeiro Lance</h1>
+  <nav>
+    <button id="btNova" class="forte">Nova partida</button>
+    <button id="btProgresso">Progresso</button>
+  </nav>
+</header>
+<main>
+  <section class="mesa" aria-label="Tabuleiro">
+    <div class="jogador" id="jogCima"></div>
+    <div class="linhaTab">
+      <div class="barra" id="barra" role="img" aria-label="Avaliação"><i></i></div>
+      <div class="moldura"><div class="tab" id="tab"></div><svg id="setas" viewBox="0 0 8 8" aria-hidden="true"></svg></div>
+    </div>
+    <div class="jogador" id="jogBaixo"></div>
+    <div class="faixa" id="lances" aria-label="Lances da partida"></div>
+    <div class="nav">
+      <button id="nvIni" aria-label="Início da partida">«</button>
+      <button id="nvAnt" aria-label="Lance anterior">‹</button>
+      <button id="nvProx" aria-label="Próximo lance">›</button>
+      <button id="nvFim" aria-label="Posição atual">»</button>
+      <button id="btVoltar">Voltar lance</button>
+      <button id="btVirar">Girar</button>
+      <button id="btSom" aria-label="Som das peças"></button>
+      <button id="btEncerrar">Encerrar</button>
+    </div>
+  </section>
+  <section class="mentor" aria-label="Instrutor">
+    <div class="topoMentor">
+      <h2>Instrutor</h2>
+      <div class="voz" id="voz" hidden><button id="btRepetir">Repetir</button><button id="btVoz"></button></div>
+      <div class="modo" role="group" aria-label="Modo do instrutor">
+        <button id="mdGuiado">Mostrar o melhor</button>
+        <button id="mdPense">Pensar primeiro</button>
+      </div>
+    </div>
+    <p class="sub" id="avisoVoz" role="status" hidden></p>
+    <div id="painel" aria-live="polite"></div>
+    <section id="conversa" hidden>
+      <h3>Pergunte ao instrutor</h3>
+      <div id="falas"></div>
+      <div class="chips" id="sugestoes"></div>
+      <form id="fmPergunta"><input id="pergunta" autocomplete="off" aria-label="Sua pergunta" placeholder="Por que não capturar o peão?"><button class="forte">Perguntar</button></form>
+    </section>
+  </section>
+</main>
+<footer>Análise do Stockfish 19 neste aparelho. Código e créditos no projeto Primeiro Lance, licença GPL v3.</footer>
+
+<dialog id="dlNova">
+  <form method="dialog" id="fmNova">
+    <h2>Nova partida</h2>
+    <fieldset><legend>Adversário</legend><div class="robos" id="robos"></div></fieldset>
+    <fieldset><legend>Você joga com</legend><div class="opcoes" id="cores"></div></fieldset>
+    <label for="posicao">Começar de</label>
+    <select id="posicao"></select>
+    <div id="caixaFen" hidden><label for="fen">Posição FEN</label><input id="fen" autocomplete="off" spellcheck="false"></div>
+    <label for="notacao">Notação dos lances</label>
+    <select id="notacao"><option value="pt">Português (R D T B C)</option><option value="en">Internacional (K Q R B N)</option></select>
+    <p class="erro" id="erroNova" role="alert"></p>
+    <div class="acoes"><button type="button" id="cancelaNova">Cancelar</button><button class="forte" type="submit">Jogar</button></div>
+  </form>
+</dialog>
+<dialog id="dlPromo"><h2>Promover a</h2><div class="promo" id="promo"></div></dialog>
+<dialog id="dlProgresso"><div id="progresso"></div><div class="acoes"><button id="fechaProgresso" class="forte">Fechar</button></div></dialog>
+<script>/*CHESS*/</script>
+<script>/*ATIVOS*/</script>
+<script>/*MODULOS*/</script>
+</body>
+</html>

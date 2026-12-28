@@ -13,6 +13,7 @@ node_modules/
 *.idsig
 .env
 .env.*
+instrutor/dist/
 outputs/*
 !outputs/stockfish-support/
 !outputs/Partidas-de-exemplo.pgn
