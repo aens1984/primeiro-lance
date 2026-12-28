@@ -191,6 +191,7 @@
       const de = $('tab').querySelector('[data-casa="' + ult.from + '"]'), pr = $('tab').querySelector('[data-casa="' + ult.to + '"]'), svg = pr.querySelector('svg');
       if (svg?.animate) { pr.style.zIndex = 2; const A = de.getBoundingClientRect(), B = pr.getBoundingClientRect(); svg.animate([{ transform: `translate(${A.left - B.left}px,${A.top - B.top}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' }); }
     }
+    if (ult && ultimoDesenho && id !== ultimoDesenho) pieceSound.play(); // som de madeira de work/board-sound.js
     ultimoDesenho = id; arrastou = false;
     desenharSetas();
     const v = linha ? null : P.evals[ver ?? P.lances.length] ?? P.evals[(ver ?? P.lances.length) - 1];
@@ -399,6 +400,17 @@
   $('lances').addEventListener('click', e => { const n = Number(e.target.closest('[data-n]')?.dataset.n); if (n) { linha = null; ver = n === P.lances.length && !P.fim ? null : n; sel = null; desenhar(); } });
   $('nvIni').onclick = () => navegar(-Infinity); $('nvAnt').onclick = () => navegar(-1); $('nvProx').onclick = () => navegar(1); $('nvFim').onclick = () => navegar(Infinity);
   $('btVoltar').onclick = voltarLance; $('btVirar').onclick = () => { girado = !girado; desenhar(); };
+  function desenharSom() {
+    const l = pieceSound.enabled, b = $('btSom');
+    b.setAttribute('aria-pressed', l); b.title = l ? 'Som ligado' : 'Som desligado';
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (l ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="M17 9.5l5 5M22 9.5l-5 5"/>') + '</svg>';
+  }
+  $('btSom').onclick = () => {
+    pieceSound.enabled = !pieceSound.enabled;
+    try { localStorage.setItem('primeiro-lance-som', String(pieceSound.enabled)); } catch { /* vale só até fechar */ }
+    if (pieceSound.enabled) { pieceSound.prepare(); setTimeout(() => pieceSound.play(), 120); } else pieceSound.stop();
+    desenharSom();
+  };
   $('btEncerrar').onclick = () => { vez++; motor.parar(); limparVista(); conferirFim('fim'); };
   $('mdGuiado').onclick = () => { prefs.modo = 'guiado'; salvarPrefs(); desenhar(); };
   $('mdPense').onclick = () => { prefs.modo = 'pense'; dica = 0; ameacaVista = false; salvarPrefs(); desenhar(); };
@@ -496,7 +508,7 @@
   // ---------- início ----------
   function valida(p) { try { if (!p?.lances) return false; P = p; atualizar(); return true; } catch { return false; } }
   function iniciar(vindo) {
-    $('marca').innerHTML = PL.desenhos.wn; PL.notacao = prefs.notacao;
+    $('marca').innerHTML = PL.desenhos.wn; desenharSom(); PL.notacao = prefs.notacao;
     try { motor = criarMotor(); motor.pronto.catch(falhou); } catch (e) { motorFalhou = true; console.error(e); }
     if (valida(vindo?.P) || valida(guarda.ler('partida', null))) { girado = P.aluno === 'b'; seguir(); }
     else comecar({ robo: prefs.robo, aluno: 'w' });
