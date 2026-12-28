@@ -17,3 +17,7 @@ const html = ler('src', 'index.html')
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist', 'Primeiro-Lance-Instrutor.html'), html);
 console.log('Criado instrutor/dist/Primeiro-Lance-Instrutor.html (' + (html.length / 1e6).toFixed(1) + ' MB)');
+// O leitor da voz neural fica ao lado da página; os outros arquivos dele vêm de voz/preparar.py.
+const voz = path.join(__dirname, 'dist', 'voz');
+if (fs.existsSync(voz)) fs.copyFileSync(path.join(__dirname, 'src', 'leitor.js'), path.join(voz, 'leitor.js'));
+else console.log('Sem instrutor/dist/voz: a página vai usar a voz do sistema. Para incluir a voz neural, rode instrutor/voz/preparar.py antes.');

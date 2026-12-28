@@ -323,7 +323,7 @@
     $('voz').hidden = !PL.voz.disponivel;
     $('btVoz').textContent = PL.voz.ligada ? 'Voz ligada' : 'Voz desligada'; $('btVoz').setAttribute('aria-pressed', PL.voz.ligada);
     $('btRepetir').hidden = !PL.voz.ligada; $('btRepetir').textContent = PL.voz.falando ? 'Parar' : 'Repetir';
-    $('avisoVoz').hidden = !(PL.voz.ligada && PL.voz.semPortugues);
+    $('avisoVoz').textContent = PL.voz.aviso; $('avisoVoz').hidden = !PL.voz.aviso;
   }
   PL.voz.aoMudar = desenharVoz;
   $('btVoz').onclick = () => PL.voz.ligar(!PL.voz.ligada);
@@ -546,7 +546,7 @@
   // ---------- início ----------
   function valida(p) { try { if (!p?.lances) return false; P = p; atualizar(); return true; } catch { return false; } }
   function iniciar(vindo) {
-    $('marca').innerHTML = PL.desenhos.wn; desenharSom(); desenharVoz(); PL.notacao = prefs.notacao;
+    $('marca').innerHTML = PL.desenhos.wn; desenharSom(); desenharVoz(); PL.voz.iniciar(); PL.notacao = prefs.notacao;
     try { motor = criarMotor(); motor.pronto.catch(falhou); } catch (e) { motorFalhou = true; console.error(e); }
     if (valida(vindo?.P) || valida(guarda.ler('partida', null))) { girado = P.aluno === 'b'; seguir(); }
     else comecar({ robo: prefs.robo, aluno: 'w' });

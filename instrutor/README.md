@@ -21,7 +21,9 @@ Os lances são classificados pela queda na chance de vitória (curva pública do
 - `src/aberturas.js`: aberturas e a ideia de cada lado.
 - `src/robos.js`: os seis adversários.
 - `src/som.js`: o som das peças.
-- `src/voz.js`: leitura em voz alta com a voz em português do aparelho; escreve lances e casas por extenso.
+- `src/voz.js`: leitura em voz alta; escreve lances e casas por extenso e controla as duas vozes, a neural e a do sistema (reserva).
+- `src/leitor.js`: Web Worker da voz neural masculina (Piper `cadu`), que roda no próprio aparelho.
+- `voz/preparar.py`: baixa, confere e prepara os arquivos da voz em `dist/voz/` (cerca de 59 MB, não versionados). Rode antes da montagem: `pip install onnx && python instrutor/voz/preparar.py && npm run instrutor`. A página só os baixa quando a voz é ligada e depois os guarda no navegador. Sem eles, ou ao abrir o HTML direto do disco, a leitura usa a voz do sistema.
 - `src/motor.js`: protocolo UCI com o Stockfish em um Web Worker.
 
 ## Limites
