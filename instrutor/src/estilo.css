@@ -52,7 +52,6 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);gap:2
 .nav button{flex:1 1 auto;padding:6px 10px;font-size:15px}
 .nav button[aria-label]{font-size:22px;line-height:1}
 .nav #btSom{flex:0 0 44px;padding:0;display:grid;place-items:center}#btSom svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.sons{display:grid;gap:8px;margin:14px 0}.sons button{text-align:left;min-height:52px}.sons small{display:block;color:var(--suave);font-size:14px;line-height:1.35}
 .topoMentor{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 h2{font-size:21px;line-height:1.2}h3{font-size:17px;line-height:1.3}
 .modo{display:flex;background:#0b1310;border:1px solid var(--linha);border-radius:10px;padding:3px}

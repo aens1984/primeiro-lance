@@ -20,7 +20,7 @@ Os lances são classificados pela queda na chance de vitória (curva pública do
 - `src/app.js`, `index.html`, `estilo.css`: interface, revisão, treino dos erros e progresso.
 - `src/aberturas.js`: aberturas e a ideia de cada lado.
 - `src/robos.js`: os seis adversários.
-- `src/som.js`: os sons das peças.
+- `src/som.js`: o som das peças.
 - `src/motor.js`: protocolo UCI com o Stockfish em um Web Worker.
 
 ## Limites
