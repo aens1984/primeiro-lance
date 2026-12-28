@@ -191,7 +191,7 @@
       const de = $('tab').querySelector('[data-casa="' + ult.from + '"]'), pr = $('tab').querySelector('[data-casa="' + ult.to + '"]'), svg = pr.querySelector('svg');
       if (svg?.animate) { pr.style.zIndex = 2; const A = de.getBoundingClientRect(), B = pr.getBoundingClientRect(); svg.animate([{ transform: `translate(${A.left - B.left}px,${A.top - B.top}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' }); }
     }
-    if (ult && ultimoDesenho && id !== ultimoDesenho) pieceSound.play(); // som de madeira de work/board-sound.js
+    if (ult && ultimoDesenho && id !== ultimoDesenho) PL.som.tocar();
     ultimoDesenho = id; arrastou = false;
     desenharSetas();
     const v = linha ? null : P.evals[ver ?? P.lances.length] ?? P.evals[(ver ?? P.lances.length) - 1];
@@ -401,15 +401,15 @@
   $('nvIni').onclick = () => navegar(-Infinity); $('nvAnt').onclick = () => navegar(-1); $('nvProx').onclick = () => navegar(1); $('nvFim').onclick = () => navegar(Infinity);
   $('btVoltar').onclick = voltarLance; $('btVirar').onclick = () => { girado = !girado; desenhar(); };
   function desenharSom() {
-    const l = pieceSound.enabled, b = $('btSom');
-    b.setAttribute('aria-pressed', l); b.title = l ? 'Som ligado' : 'Som desligado';
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (l ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="M17 9.5l5 5M22 9.5l-5 5"/>') + '</svg>';
+    $('btSom').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (PL.som.escolha !== 'mudo' ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="M17 9.5l5 5M22 9.5l-5 5"/>') + '</svg>';
+    $('sons').innerHTML = PL.SONS.map(s => '<button type="button" role="radio" data-som="' + s.id + '" aria-checked="' + (s.id === PL.som.escolha) + '"><b>' + s.nome + '</b>' + (s.texto ? '<small>' + s.texto + '</small>' : '') + '</button>').join('');
   }
-  $('btSom').onclick = () => {
-    pieceSound.enabled = !pieceSound.enabled;
-    try { localStorage.setItem('primeiro-lance-som', String(pieceSound.enabled)); } catch { /* vale só até fechar */ }
-    if (pieceSound.enabled) { pieceSound.prepare(); setTimeout(() => pieceSound.play(), 120); } else pieceSound.stop();
-    desenharSom();
+  $('btSom').onclick = () => $('dlSom').showModal();
+  $('fechaSom').onclick = () => $('dlSom').close();
+  $('sons').onclick = e => {
+    const id = e.target.closest('[data-som]')?.dataset.som;
+    if (!id) return;
+    PL.som.escolher(id); PL.som.tocar(); desenharSom(); $('sons').querySelector('[data-som="' + id + '"]').focus();
   };
   $('btEncerrar').onclick = () => { vez++; motor.parar(); limparVista(); conferirFim('fim'); };
   $('mdGuiado').onclick = () => { prefs.modo = 'guiado'; salvarPrefs(); desenhar(); };

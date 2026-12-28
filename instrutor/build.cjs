@@ -7,9 +7,8 @@ const chess = licenca + '(function () { const exports = {};\n' + ler('..', 'work
 const motor = ler('vendor', 'stockfish-19-lite-single.js');
 const wasm = fs.readFileSync(path.join(__dirname, 'vendor', 'stockfish-19-lite-single.wasm')).toString('base64');
 const ativos = 'globalThis.PL.ativos = { js: ' + JSON.stringify(motor).replace(/</g, '\\u003c') + ', wasm: "' + wasm + '" };';
-// O som das peças é o mesmo do aplicativo: classe PieceSound com a amostra de madeira embutida.
-const som = ler('..', 'work', 'board-sound.js').replace('/*PIECE_SOUND_WAV*/', fs.readFileSync(path.join(__dirname, '..', 'work', 'board-sound.wav')).toString('base64'));
-const modulos = som + '\n' + ['pecas', 'tatica', 'aberturas', 'motor', 'instrutor', 'robos', 'app'].map(m => ler('src', m + '.js')).join('\n');
+const wav = fs.readFileSync(path.join(__dirname, '..', 'work', 'board-sound.wav')).toString('base64');
+const modulos = ['pecas', 'tatica', 'aberturas', 'motor', 'instrutor', 'robos', 'som', 'app'].map(m => ler('src', m + '.js')).join('\n').replace('/*SOM_WAV*/', () => wav);
 const html = ler('src', 'index.html')
   .replace('/*CSS*/', () => ler('src', 'estilo.css'))
   .replace('/*CHESS*/', () => seguro(chess))
