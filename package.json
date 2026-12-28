@@ -9,6 +9,8 @@
   },
   "scripts": {
     "build": "node work/build.cjs",
+    "instrutor": "node instrutor/build.cjs",
+    "test:instrutor": "node instrutor/testes/testes.cjs",
     "prepare:android": "node work/android/build-web.cjs"
   }
 }

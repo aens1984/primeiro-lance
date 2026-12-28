@@ -32,6 +32,10 @@ O pacote atual é para **Android 11 ou superior, ARM64**. Não precisa de Termux
 
 **Estado atual: versão experimental 1.1.1.** A compilação, assinatura e interface foram verificadas; esta versão ainda precisa de confirmação em um celular físico. Ao instalar uma atualização do mesmo projeto, prefira atualizar a instalação existente e guarde um backup dos seus dados.
 
+## Instrutor: jogar com mentoria
+
+Edição web em [`instrutor/`](instrutor/README.md): partidas contra seis robôs com um instrutor que mostra o melhor lance e o motivo, comenta a estratégia do adversário e ensina as perguntas que levam ao lance. Gere com `npm run instrutor` e abra `instrutor/dist/Primeiro-Lance-Instrutor.html`.
+
 ## Limites conhecidos
 
 - O rating de uma partida **não equivale a Elo FIDE, Chess.com ou Lichess** e não foi calibrado contra ratings humanos.
